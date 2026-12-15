@@ -72,6 +72,249 @@
 /* ============================================================
    RESET & BASE
 ============================================================ */
+/* ============================================================
+   SIGNATURE FOOTER  (sf-*)
+   Every letter is a clipped window holding two stacked copies.
+   On hover the stack slides up one letter-height, so the next
+   copy rolls in while the first exits through the top.
+============================================================ */
+
+.sf{
+  --sf-pad:        var(--page-x);
+  --sf-alt:        var(--clr-accent);          /* colour of the copy that rolls in */
+  --sf-ease:       cubic-bezier(0.22, 1, 0.36, 1);
+  --sf-dur:        0.75s;
+  --sf-stagger:    85ms;
+
+  background:var(--clr-bg);
+  color:var(--clr-text);
+  border-top:1px solid var(--clr-border);
+  padding:clamp(4rem, 9vw, 8rem) var(--sf-pad) 0;
+  overflow:hidden;
+}
+
+@media(min-width:48rem){ .sf{ --sf-pad:2.5rem; } }
+@media(min-width:64rem){ .sf{ --sf-pad:4rem;   } }
+
+
+/* ── Top: statement, CTAs, links ───────────────────────────── */
+
+.sf-top{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:var(--space-lg);
+  align-items:start;
+}
+
+@media(min-width:48rem){
+  .sf-top{
+    grid-template-columns:minmax(0, 1fr) auto;
+    gap:var(--space-xl);
+  }
+}
+
+.sf-title{
+  font-size:clamp(2rem, 5.4vw, 4.75rem);
+  font-weight:500;
+  line-height:1.02;
+  letter-spacing:-0.035em;
+  text-wrap:balance;
+  max-width:14em;
+}
+
+.sf-sub{
+  margin-top:var(--space-md);
+  max-width:28rem;
+  color:var(--clr-text-muted);
+  font-size:clamp(0.95rem, 1.2vw, 1.05rem);
+  line-height:1.6;
+}
+
+.sf-cta{
+  display:flex;
+  flex-wrap:wrap;
+  gap:0.75rem;
+  margin-top:var(--space-md);
+}
+
+.sf-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:0.6rem;
+  min-height:var(--tap-min);
+  padding:0 1.25rem;
+  border:1px solid rgba(255,255,255,0.28);
+  border-radius:999px;
+  color:var(--clr-text);
+  font-size:0.75rem;
+  font-weight:500;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  text-decoration:none;
+  transition:background var(--dur-fast) var(--ease),
+             color var(--dur-fast) var(--ease),
+             border-color var(--dur-fast) var(--ease);
+}
+
+.sf-pill svg{
+  width:0.85rem;
+  height:0.85rem;
+  flex-shrink:0;
+  transition:transform var(--dur-fast) var(--ease);
+}
+
+.sf-pill:hover,
+.sf-pill:focus-visible{
+  background:var(--clr-text);
+  border-color:var(--clr-text);
+  color:var(--clr-bg);
+}
+
+.sf-pill:hover svg{ transform:translate(2px, -2px); }
+
+.sf-pill:focus-visible,
+.sf-links a:focus-visible,
+.sf-name:focus-visible{
+  outline:2px solid var(--clr-accent);
+  outline-offset:4px;
+}
+
+.sf-links ul{
+  list-style:none;
+  display:flex;
+  flex-wrap:wrap;
+  gap:0.25rem 1.1rem;
+}
+
+@media(min-width:48rem){
+  .sf-links ul{
+    flex-direction:column;
+    gap:0;
+    text-align:right;
+  }
+}
+
+.sf-links a{
+  display:inline-flex;
+  align-items:center;
+  min-height:var(--tap-min);
+  color:var(--clr-text);
+  font-size:clamp(1rem, 1.35vw, 1.25rem);
+  text-decoration:none;
+  transition:color var(--dur-fast) var(--ease);
+}
+
+.sf-links a:hover{ color:var(--clr-accent); }
+
+
+/* ── The signature ─────────────────────────────────────────── */
+
+.sf-name{
+  /* reset <button> */
+  display:block;
+  width:100%;
+  margin:clamp(3rem, 8vw, 7rem) 0 0;
+  padding:0;
+  border:0;
+  background:none;
+  color:inherit;
+  font:inherit;
+  text-align:left;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  user-select:none;
+  -webkit-user-select:none;
+}
+
+.sf-word{
+  /* footer JS refines this so the word spans the container exactly;
+     this clamp() is the no-JS / pre-fonts baseline */
+  font-size:clamp(3rem, 17.4vw, 30rem);
+  font-weight:800;
+  line-height:1;
+  display:flex;
+  width:max-content;
+  margin-left:-0.044em;                         /* optical alignment: ink flush with the container edge */
+}
+
+/* One letter = one clipped window exactly one cap-height tall */
+.sf-ltr{
+  display:block;
+  flex:none;
+  height:0.76em;
+  overflow:hidden;
+  margin-right:-0.025em;
+}
+.sf-ltr:last-child{ margin-right:0; }
+.sf-ltr:nth-child(3){ margin-right:0.008em; }   /* K→A: diagonals collide at tight tracking */
+
+.sf-stack{
+  display:flex;
+  flex-direction:column;
+  transform:translateY(0);
+  transition:transform var(--sf-dur) var(--sf-ease);
+  transition-delay:calc(var(--i) * var(--sf-stagger));
+  will-change:transform;
+}
+
+.sf-stack > span{
+  display:block;
+  height:0.76em;
+  line-height:0.76em;                           /* tuned for Inter: caps sit inside a 0.76em box */
+}
+.sf-stack > span:last-child{ color:var(--sf-alt); }
+
+/* Triggers: hover (fine pointers), keyboard focus, tap-toggled state */
+@media(hover:hover) and (pointer:fine){
+  .sf-name:hover .sf-stack{ transform:translateY(-50%); }
+}
+.sf-name:focus-visible .sf-stack,
+.sf-name.is-active .sf-stack{
+  transform:translateY(-50%);
+}
+
+.sf-hint{
+  display:none;
+  margin-top:var(--space-sm);
+  color:var(--clr-text-muted);
+  font-size:0.75rem;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+}
+@media(hover:none),(pointer:coarse){
+  .sf-hint{ display:block; }
+}
+
+
+/* ── Legal row ─────────────────────────────────────────────── */
+
+.sf-bottom{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  gap:0.25rem 1.5rem;
+  padding:var(--space-md) 0;
+  margin-top:clamp(1.25rem, 3vw, 2.5rem);
+  border-top:1px solid var(--clr-border);
+  color:var(--clr-text-muted);
+  font-size:0.8rem;
+}
+
+
+/* ── Reduced motion: no movement, colour change only ───────── */
+
+@media(prefers-reduced-motion:reduce){
+  .sf-stack{
+    transition:none;
+    transform:none !important;
+  }
+  .sf-stack > span:first-child{ transition:color var(--dur-fast) var(--ease); }
+  .sf-name:hover .sf-stack > span:first-child,
+  .sf-name:focus-visible .sf-stack > span:first-child,
+  .sf-name.is-active .sf-stack > span:first-child{
+    color:var(--sf-alt);
+  }
+}
 
 *,
 *::before,
