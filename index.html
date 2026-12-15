@@ -618,6 +618,61 @@
   </div><!-- /#site-content -->
 
   <script>
+  /* SIGNATURE FOOTER — fit the word to its container + tap-to-toggle on touch.
+   Hover and keyboard focus are pure CSS. */
+(function () {
+  "use strict";
+
+  var name = document.querySelector(".sf-name");
+  if (!name) return;
+  var word = name.querySelector(".sf-word");
+  if (!word) return;
+
+  /* ── 1. Fit ── */
+  var lastWidth = 0;
+  /* Combined left (U) + right (H) side bearing of Inter ExtraBold, in em.
+     The CSS pulls the word outward by this much, so the *ink* spans the
+     container exactly instead of the glyph boxes. */
+  var BEARING = 0.102;
+
+  function fit() {
+    var avail = name.clientWidth;
+    if (!avail) return;
+
+    /* measure at a known size, then scale linearly */
+    word.style.fontSize = "100px";
+    var natural = word.getBoundingClientRect().width;
+    if (!natural) { word.style.fontSize = ""; return; }
+
+    var ink = natural - 100 * BEARING;
+    word.style.fontSize = Math.floor((100 * avail / ink) * 10) / 10 + "px";
+  }
+
+  function refit() {
+    var w = name.clientWidth;
+    if (w === lastWidth) return;      /* ignore height-only changes */
+    lastWidth = w;
+    fit();
+  }
+
+  fit();
+  lastWidth = name.clientWidth;
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { lastWidth = 0; refit(); });
+  if ("ResizeObserver" in window) new ResizeObserver(refit).observe(name);
+  else window.addEventListener("resize", refit);
+
+  /* ── 2. Touch / no-hover activation ── */
+  var canHover = window.matchMedia("(hover: hover) and (pointer: fine)");
+
+  if (!canHover.matches) name.setAttribute("aria-pressed", "false");
+
+  name.addEventListener("click", function () {
+    if (canHover.matches) return;     /* hover + focus already handle it */
+    var on = name.classList.toggle("is-active");
+    name.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+})();
+    
     const metrics = [
     { number: "100+", label: "Users Impacted Across 3–4 Client Teams" },
     { number: "+5%", label: "Activation Lift Across A Multi-Step Onboarding Flow" },
