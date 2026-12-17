@@ -493,12 +493,112 @@ img{
   /* svh = "small viewport height" — avoids the mobile browser-chrome bug */
   /* 100svh excludes mobile browser chrome so hero truly fills the screen */
   min-height:100svh;
-  background:url("../assets/images/heroImg2.png") center/contain no-repeat;
+   /* background:url("../assets/images/gradient-mesh-600X600-115141.gif") center/contain no-repeat; */
   display:flex;
   /* flex-end keeps overlay text anchored at the bottom of the hero image */
   /* align-items:flex-end; */
   justify-content:center;
   overflow:hidden;
+}
+
+/* The mp4 replaces the old heroImg2.png background — both places it was
+   painted (the .hero background AND the .hero::before layer) must go,
+   otherwise the still image keeps covering the video. */
+.hero{
+  background:var(--clr-bg);
+  isolation:isolate;                 /* keeps the z-index:-1/-2 layers inside the hero */
+  padding-inline:0;                  /* the global section{} padding was narrowing the text area */
+}
+.hero::before{ content:none; }
+
+.hero-video{
+  margin:auto;
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;                  /* fills any screen; crops instead of letterboxing */
+  object-position:center 52%;        /* keep the sky opening centred when cropping */
+  z-index:-2;
+  pointer-events:none;
+}
+
+/* Soft darkening behind the text so white type stays readable over bright clouds */
+.hero-scrim{
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse 55% 42% at 50% 52%, rgba(0,0,0,0.22), transparent 80%),
+    linear-gradient(to bottom, rgba(0,0,0,0.3), transparent 22%, transparent 78%, rgba(0,0,0,0.35));
+}
+
+/* ── Text sized from BOTH width and height, so it can't outgrow the opening
+      on wide-short screens (laptops) or narrow-tall ones (phones) ── */
+.hero-overlay{
+  justify-content:center;            /* centre the block on the opening, not the top of the page */
+  margin-top:0;                      /* base CSS adds 4rem here from 768px up, which pushed the block low */
+  gap:clamp(0.625rem, 1.9vh, 1.5rem);
+  padding:var(--nav-h) var(--page-x) clamp(var(--space-md), 8vh, var(--space-xl));
+}
+
+.hero h1{
+  font-size:clamp(1.375rem, min(3.8vw, 6.4vh), 3.25rem);   /* was clamp(2rem, 6vw, 4rem) */
+  line-height:1.12;
+  text-shadow:0 2px 24px rgba(0,0,0,0.35);
+}
+
+.hero-overlay h1 .highlight{
+  padding:0.06em 0.28em;             /* em, so the white boxes shrink with the text */
+  text-shadow:none;
+}
+
+.hero-overlay h2{
+  font-size:clamp(0.8rem, min(1.5vw, 2.6vh), 1.05rem);
+  text-shadow:0 1px 14px rgba(0,0,0,0.4);
+}
+
+.hero-description{
+  font-size:clamp(0.875rem, min(1.55vw, 2.7vh), 1.125rem);
+  max-width:min(36rem, 90%);
+  text-shadow:0 1px 14px rgba(0,0,0,0.45);
+}
+
+/* Metric line: readable over bright sky AND dark flowers */
+.metric-label{
+  color:var(--clr-text-soft);
+  text-shadow:0 1px 12px rgba(0,0,0,0.6);
+}
+.metric-number{ text-shadow:0 1px 12px rgba(0,0,0,0.5); }
+
+/* md+: the label is always one line, so the reserved wrap height from the
+   mobile fix isn't needed — it was making the block taller than the opening */
+@media(min-width:48rem){
+  .metric-line{ min-height:2.75rem; }
+  #label{ min-height:0; }
+}
+
+/* Phones held sideways: very little height, so compact everything
+   instead of letting the hero grow taller than the screen */
+@media(max-height:30rem) and (orientation:landscape){
+  .hero-overlay{
+    margin-top:0;
+    gap:0.5rem;
+    padding-top:calc(var(--nav-h) + var(--space-xs));
+    padding-bottom:var(--space-sm);
+  }
+  .hero-description,
+  .scroll-cue{ display:none; }
+  .metric-row{ margin-top:0; }
+  .metric-line,
+  #label{ min-height:0; }
+}
+
+/* Reduced motion: no moving video, show the poster frame instead */
+@media(prefers-reduced-motion:reduce){
+  .hero-video{ display:none; }
+  .hero{ background:var(--clr-bg) url("assets/images/hero-poster.jpg") center/cover no-repeat; }
 }
 
 .hero::before {
@@ -508,7 +608,7 @@ img{
   left: 0;
   width: 100%;
   height: 100svh;
-  background: url("../assets/images/heroImg2.png") center/contain no-repeat;
+  /* background: url("../assets/images/heroNewgif.png") center/contain no-repeat; */
   z-index: 0;
   pointer-events: none;
 }
